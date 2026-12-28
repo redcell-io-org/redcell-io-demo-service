@@ -1,0 +1,38 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: redcell-io-org/redcell-io-platform-workflows/.github/workflows/ci-python.yml@v1
+    with:
+      python-version: "3.12"
+
+  build:
+    if: github.ref == 'refs/heads/main'
+    needs: test
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    uses: redcell-io-org/redcell-io-platform-workflows/.github/workflows/build-image.yml@v1
+    with:
+      image-name: ghcr.io/redcell-io-org/redcell-io-demo-service
+
+  promote:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    uses: redcell-io-org/redcell-io-platform-workflows/.github/workflows/promote-dev.yml@v1
+    with:
+      service: demo
+      image-name: ghcr.io/redcell-io-org/redcell-io-demo-service
+      digest: ${{ needs.build.outputs.digest }}
+      gitops-repo: redcell-io-org/redcell-io-gitops
+    secrets:
+      GITOPS_TOKEN: ${{ secrets.GITOPS_TOKEN }}
