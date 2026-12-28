@@ -1,10 +1,10 @@
 import os
+import sys
 import unittest
 from unittest import mock
 
-import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-import app  # noqa: E402
+import app
 
 
 class RouteTests(unittest.TestCase):
