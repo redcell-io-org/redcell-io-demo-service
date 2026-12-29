@@ -9,7 +9,7 @@ import app
 
 class RouteTests(unittest.TestCase):
     def test_health(self):
-        self.assertEqual(app.route("/healthz"), (200, {"status": "ok"}))
+        self.assertEqual(app.route("/healthz"), (200, {"status": "broken-on-purpose"}))
 
     def test_version_default(self):
         with mock.patch.dict(os.environ, {}, clear=True):
